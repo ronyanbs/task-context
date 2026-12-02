@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { data, IItem } from './data';
+import { data, IItem } from './data'; // Убедитесь, что интерфейс IItem экспортируется из data
+import { Theme, ThemeProvider, useTheme } from './Context'; // Путь к вашему контексту
 import './styles.css';
-
-type Theme = 'light' | 'dark';
 
 export function App() {
     const [currentTheme, setCurrentTheme] = useState<Theme>('light');
@@ -12,20 +11,26 @@ export function App() {
     }
 
     const className = `app app_${currentTheme}`;
+
     return (
-        <div className={className}>
-            <button onClick={changeTheme}>Toggle theme</button>
-            <List theme={currentTheme} data={data} />
-        </div>
+        // Оборачиваем всё в провайдер и передаем ему тему
+        <ThemeProvider theme={currentTheme}>
+            <div className={className}>
+                <button onClick={changeTheme}>Toggle theme</button>
+                {/* Теперь List не требует проп theme! */}
+                <List data={data} />
+            </div>
+        </ThemeProvider>
     );
 }
 
-function List(props: { theme: Theme; data: IItem[] }) {
+// List больше не принимает theme
+function List(props: { data: IItem[] }) {
     return (
         <div>
-            {data.map((item) => (
+            {props.data.map((item) => (
                 <ListItem
-                    theme={props.theme}
+                    // theme={props.theme} <--- УДАЛЕНО
                     caption={item.name}
                     key={item.id}
                 />
@@ -34,7 +39,11 @@ function List(props: { theme: Theme; data: IItem[] }) {
     );
 }
 
-function ListItem(props: { theme: Theme; caption: string }) {
-    const className = `listItem listItem_${props.theme}`;
+// ListItem больше не принимает theme
+function ListItem(props: { caption: string }) {
+    // Получаем тему из контекста!
+    const theme = useTheme();
+    const className = `listItem listItem_${theme}`;
+
     return <div className={className}>{props.caption}</div>;
 }
